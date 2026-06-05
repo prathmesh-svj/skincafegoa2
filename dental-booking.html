@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmileFirst Dental Clinic – Book Your Appointment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:    #2563EB;
+      --blueL:   #EFF6FF;
+      --blueMid: #DBEAFE;
+      --blueDk:  #1D4ED8;
+      --teal:    #0D9488;
+      --slate:   #0F172A;
+      --slateM:  #334155;
+      --muted:   #64748B;
+      --border:  #E2E8F0;
+      --bg:      #F8FAFF;
+      --white:   #FFFFFF;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); }
+
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes float    { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+    @keyframes spin     { to { transform:rotate(360deg); } }
+    @keyframes blink    { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    @keyframes slideUp  { from{opacity:0;transform:translateY(32px);} to{opacity:1;transform:translateY(0);} }
+
+    .fade-up { opacity:0; transform:translateY(32px); transition:opacity .7s ease, transform .7s ease; }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+
+    /* ── NAVBAR ── */
+    #navbar {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:0 40px;
+      transition:background .4s, backdrop-filter .4s, border-bottom .4s;
+    }
+    #navbar.scrolled {
+      background:rgba(255,255,255,.92);
+      backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-inner {
+      max-width:1200px; margin:0 auto; height:68px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo-icon {
+      width:36px; height:36px; border-radius:10px;
+      background:linear-gradient(135deg,var(--blue),var(--teal));
+      display:flex; align-items:center; justify-content:center; font-size:18px;
+    }
+    .nav-logo-text { font-family:'Playfair Display',Georgia,serif; font-size:17px; font-weight:700; color:var(--slate); letter-spacing:-.02em; }
+    .nav-logo-sub  { font-size:10px; color:var(--muted); font-weight:500; letter-spacing:.08em; margin-top:-2px; }
+    .nav-actions { display:flex; gap:8px; align-items:center; }
+    .btn-phone {
+      display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500;
+      color:var(--slateM); text-decoration:none; padding:8px 14px; border-radius:10px;
+      border:1px solid var(--border); background:#fff;
+    }
+    .btn-book-nav {
+      display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600;
+      color:#fff; text-decoration:none; padding:8px 18px; border-radius:10px;
+      background:linear-gradient(135deg,var(--blue),var(--blueDk));
+      box-shadow:0 4px 14px rgba(37,99,235,.4);
+    }
+
+    /* ── CHIP ── */
+    .chip {
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:12px; font-weight:600; border-radius:100px; padding:4px 12px; letter-spacing:.04em;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height:100vh; padding-top:100px; position:relative; overflow:hidden;
+      background:linear-gradient(160deg,#F0F7FF 0%,#fff 50%,#F0FFF9 100%);
+    }
+    .hero-orb1 { position:absolute; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle,rgba(37,99,235,.04) 0%,transparent 70%); top:-100px; right:-100px; pointer-events:none; }
+    .hero-orb2 { position:absolute; width:400px; height:400px; border-radius:50%; background:radial-gradient(circle,rgba(13,148,136,.03) 0%,transparent 70%); bottom:0; left:-100px; pointer-events:none; }
+    .hero-inner {
+      max-width:1200px; margin:0 auto; padding:60px 40px 80px;
+      display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;
+    }
+    .hero-left { animation:fadeUp .8s ease both; }
+    .hero-h1 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(38px,4.5vw,58px); font-weight:800; color:var(--slate); line-height:1.1; margin-top:20px; margin-bottom:20px; letter-spacing:-.03em; }
+    .hero-h1 span { background:linear-gradient(135deg,var(--blue),var(--teal)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-p { font-size:17px; color:var(--muted); line-height:1.75; max-width:440px; margin-bottom:36px; }
+    .hero-badges { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:36px; }
+    .hero-badge { font-size:13px; font-weight:600; color:var(--blue); background:var(--blueL); border:1px solid var(--blueMid); border-radius:100px; padding:6px 14px; }
+    .hero-btns { display:flex; gap:12px; flex-wrap:wrap; }
+    .btn-primary {
+      display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:600; color:#fff;
+      text-decoration:none; padding:14px 28px; border-radius:14px;
+      background:linear-gradient(135deg,var(--blue),var(--blueDk)); box-shadow:0 8px 24px rgba(37,99,235,.4);
+      transition:transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(37,99,235,.55); }
+    .btn-outline {
+      display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:600; color:var(--slate);
+      text-decoration:none; padding:14px 28px; border-radius:14px;
+      background:#fff; border:1.5px solid var(--border); box-shadow:0 4px 16px rgba(0,0,0,.06);
+    }
+    .hero-right { position:relative; animation:fadeUp .8s ease .15s both; }
+    .hero-card {
+      border-radius:24px; height:480px;
+      background:linear-gradient(145deg,var(--blueMid) 0%,#B7F1E8 100%);
+      display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+      box-shadow:0 32px 80px rgba(37,99,235,.18);
+    }
+    .hero-tooth { font-size:120px; animation:float 4s ease-in-out infinite; }
+    .hero-stat {
+      position:absolute; background:rgba(255,255,255,.92); backdrop-filter:blur(12px);
+      border-radius:14px; padding:12px 18px; box-shadow:0 8px 24px rgba(0,0,0,.08);
+    }
+    .hero-stat-n { font-size:22px; font-weight:800; color:var(--slate); font-family:'Playfair Display',Georgia,serif; }
+    .hero-stat-l { font-size:12px; color:var(--muted); font-weight:500; }
+    .stat-top    { top:28px; left:28px; }
+    .stat-rating { bottom:28px; right:28px; display:flex; align-items:center; gap:8px; }
+    .stat-open   { bottom:28px; left:28px; }
+    .live-dot    { width:8px; height:8px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.19); animation:blink 2s infinite; }
+
+    /* ── BOOKING FORM ── */
+    #book {
+      background:linear-gradient(160deg,#0F172A 0%,#1E3A8A 100%);
+      padding:80px 40px; position:relative; overflow:hidden;
+    }
+    .book-bg { position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 80% 50%,rgba(37,99,235,.2) 0%,transparent 70%); pointer-events:none; }
+    .book-inner { max-width:900px; margin:0 auto; position:relative; }
+    .book-head { text-align:center; margin-bottom:44px; }
+    .book-h2 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(30px,4vw,46px); font-weight:800; color:#fff; margin-top:16px; margin-bottom:12px; letter-spacing:-.02em; }
+    .book-sub { font-size:16px; color:rgba(255,255,255,.55); }
+    .book-card { background:rgba(255,255,255,.97); border-radius:24px; padding:44px 40px; box-shadow:0 32px 80px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.1); }
+    .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .form-group { margin-bottom:16px; }
+    label.field-label { display:block; font-size:12px; font-weight:600; color:var(--slateM); letter-spacing:.04em; text-transform:uppercase; margin-bottom:6px; }
+    .field {
+      width:100%; padding:13px 16px; font-size:14px; font-family:inherit;
+      border-radius:12px; border:1.5px solid var(--border); outline:none;
+      background:#fff; color:var(--slate); transition:border .2s, box-shadow .2s;
+    }
+    .field:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .field.error  { border-color:#EF4444; }
+    .field-error  { font-size:11px; color:#EF4444; margin-top:4px; }
+    select.field  {
+      appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 16px center; padding-right:40px;
+    }
+    textarea.field { min-height:80px; resize:vertical; }
+    .btn-submit {
+      width:100%; padding:15px; border-radius:14px; border:none;
+      background:linear-gradient(135deg,var(--blue),var(--blueDk)); color:#fff; font-size:15px; font-weight:700;
+      cursor:pointer; box-shadow:0 8px 24px rgba(37,99,235,.4); transition:all .3s;
+      display:flex; align-items:center; justify-content:center; gap:8px; letter-spacing:.01em;
+    }
+    .btn-submit:disabled { background:#93C5FD; cursor:not-allowed; }
+    .btn-submit:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(37,99,235,.5); }
+    .form-privacy { text-align:center; font-size:12px; color:var(--muted); margin-top:14px; }
+    .spinner { display:inline-block; width:18px; height:18px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .8s linear infinite; }
+    .success-box { text-align:center; padding:40px 20px; }
+    .btn-wa { display:inline-flex; align-items:center; gap:8px; background:#25D366; color:#fff; padding:12px 24px; border-radius:12px; text-decoration:none; font-weight:600; font-size:14px; }
+
+    /* ── SECTION SHARED ── */
+    .section-head { text-align:center; margin-bottom:52px; }
+    .section-h2 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(28px,3.5vw,44px); font-weight:800; color:var(--slate); margin-top:16px; margin-bottom:12px; letter-spacing:-.02em; }
+
+    /* ── SERVICES ── */
+    #services { padding:90px 40px; background:var(--bg); }
+    .services-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+    .service-card {
+      background:#fff; border-radius:20px; padding:28px 24px;
+      border:1px solid var(--border); transition:transform .3s, box-shadow .3s; cursor:pointer;
+    }
+    .service-card:hover { transform:translateY(-6px); box-shadow:0 20px 48px rgba(0,0,0,.1); }
+    .service-icon { font-size:36px; width:60px; height:60px; border-radius:16px; display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+    .service-name { font-size:18px; font-weight:700; color:var(--slate); margin-bottom:8px; font-family:'Playfair Display',Georgia,serif; }
+    .service-desc { font-size:13.5px; color:var(--muted); line-height:1.65; margin-bottom:20px; }
+    .service-footer { display:flex; align-items:center; justify-content:space-between; padding-top:16px; border-top:1px solid var(--border); }
+    .service-price { font-size:15px; font-weight:700; color:var(--blue); font-family:'Playfair Display',Georgia,serif; }
+    .service-book  { font-size:12px; font-weight:600; color:var(--blue); text-decoration:none; }
+
+    /* ── WHY US ── */
+    #whyus { padding:90px 40px; background:#fff; }
+    .why-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:20px; }
+    .why-card {
+      padding:32px 28px; border-radius:20px; background:var(--bg);
+      border:1px solid var(--border); transition:transform .3s, box-shadow .3s;
+    }
+    .why-card:hover { transform:translateY(-4px); box-shadow:0 16px 40px rgba(0,0,0,.08); }
+    .why-icon { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+    .why-title { font-size:17px; font-weight:700; color:var(--slate); margin-bottom:8px; font-family:'Playfair Display',Georgia,serif; }
+    .why-desc  { font-size:13.5px; color:var(--muted); line-height:1.65; }
+
+    /* ── DOCTORS ── */
+    #doctors { padding:90px 40px; background:linear-gradient(160deg,var(--blueL) 0%,#F0FFF9 100%); }
+    .doctors-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .doctor-card { background:#fff; border-radius:24px; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,.07); border:1px solid var(--border); transition:transform .3s, box-shadow .3s; }
+    .doctor-card:hover { transform:translateY(-6px); box-shadow:0 24px 56px rgba(0,0,0,.12); }
+    .doctor-banner { height:180px; display:flex; align-items:center; justify-content:center; }
+    .doctor-avatar { width:88px; height:88px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--teal)); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:#fff; box-shadow:0 8px 24px rgba(37,99,235,.4); }
+    .doctor-body { padding:22px 24px; }
+    .doctor-name { font-size:18px; font-weight:700; color:var(--slate); margin-bottom:4px; font-family:'Playfair Display',Georgia,serif; }
+    .doctor-spec { font-size:13px; color:var(--blue); font-weight:600; margin-bottom:14px; }
+    .doctor-tags { display:flex; gap:12px; }
+    .doctor-tag  { font-size:12px; font-weight:500; color:var(--muted); background:var(--bg); padding:4px 10px; border-radius:8px; }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials { padding:90px 40px; background:#fff; }
+    .test-inner { max-width:900px; margin:0 auto; }
+    .test-card { background:linear-gradient(160deg,var(--blueL) 0%,#F0FFF9 100%); border-radius:28px; padding:48px 52px; position:relative; min-height:260px; transition:all .5s; }
+    .test-quote { font-size:64px; font-family:Georgia,serif; color:var(--blue); opacity:.25; line-height:.7; margin-bottom:24px; }
+    .test-text { font-size:17px; color:var(--slateM); line-height:1.75; margin-bottom:28px; font-style:italic; }
+    .test-author { display:flex; align-items:center; gap:14px; }
+    .test-avatar { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--teal)); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#fff; flex-shrink:0; }
+    .test-name  { font-weight:700; color:var(--slate); font-size:15px; }
+    .test-loc   { font-size:12px; color:var(--muted); }
+    .test-stars { color:#F59E0B; font-size:13px; margin-top:2px; }
+    .test-dots  { display:flex; justify-content:center; gap:8px; margin-top:24px; }
+    .test-dot   { height:8px; border-radius:100px; background:var(--border); border:none; cursor:pointer; transition:all .3s; padding:0; }
+    .test-dot.active { width:28px; background:var(--blue); }
+    .test-dot:not(.active) { width:8px; }
+
+    /* ── PROCESS ── */
+    #process { padding:90px 40px; background:var(--bg); }
+    .process-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .process-card { text-align:center; padding:36px 28px; background:#fff; border-radius:20px; border:1px solid var(--border); position:relative; }
+    .process-step { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,var(--blue),var(--teal)); color:#fff; font-size:12px; font-weight:800; padding:4px 14px; border-radius:100px; letter-spacing:.05em; white-space:nowrap; }
+    .process-icon { font-size:44px; margin-bottom:18px; margin-top:8px; }
+    .process-title{ font-size:18px; font-weight:700; color:var(--slate); margin-bottom:10px; font-family:'Playfair Display',Georgia,serif; }
+    .process-desc { font-size:13.5px; color:var(--muted); line-height:1.65; }
+
+    /* ── FAQ ── */
+    #faq { padding:90px 40px; background:#fff; }
+    .faq-inner { max-width:760px; margin:0 auto; }
+    .faq-list { display:flex; flex-direction:column; gap:12px; }
+    .faq-item { background:var(--bg); border-radius:16px; border:1px solid var(--border); overflow:hidden; transition:border .2s; }
+    .faq-item.open { border-color:rgba(37,99,235,.25); }
+    .faq-btn { width:100%; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; background:none; border:none; cursor:pointer; text-align:left; }
+    .faq-q { font-size:15px; font-weight:600; color:var(--slate); }
+    .faq-arrow { color:var(--blue); flex-shrink:0; width:20px; height:20px; transition:transform .3s; }
+    .faq-arrow.open { transform:rotate(180deg); }
+    .faq-a { padding:0 22px 18px; font-size:14px; color:var(--muted); line-height:1.7; display:none; }
+    .faq-item.open .faq-a { display:block; }
+
+    /* ── FINAL CTA ── */
+    #finalcta { padding:90px 40px; background:linear-gradient(135deg,var(--slate) 0%,#1E3A8A 100%); text-align:center; position:relative; overflow:hidden; }
+    .finalcta-bg { position:absolute; inset:0; background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(37,99,235,.13),transparent); pointer-events:none; }
+    .finalcta-inner { max-width:600px; margin:0 auto; position:relative; }
+    .finalcta-h2 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(30px,4vw,52px); font-weight:800; color:#fff; margin-bottom:16px; letter-spacing:-.02em; }
+    .finalcta-sub { font-size:16px; color:rgba(255,255,255,.6); margin-bottom:36px; line-height:1.65; }
+    .finalcta-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn-cta-primary { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,var(--blue),#38BDF8); color:#fff; font-size:15px; font-weight:700; padding:16px 32px; border-radius:14px; text-decoration:none; box-shadow:0 8px 28px rgba(37,99,235,.5); }
+    .btn-wa-big { display:inline-flex; align-items:center; gap:8px; background:#25D366; color:#fff; font-size:15px; font-weight:600; padding:16px 28px; border-radius:14px; text-decoration:none; }
+
+    /* ── FOOTER ── */
+    footer { background:var(--slate); color:rgba(255,255,255,.55); padding:52px 40px 32px; }
+    .footer-inner { max-width:1200px; margin:0 auto; }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:48px; }
+    .footer-logo { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+    .footer-logo-icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--blue),var(--teal)); display:flex; align-items:center; justify-content:center; font-size:18px; }
+    .footer-logo-name { font-family:'Playfair Display',Georgia,serif; font-size:18px; font-weight:700; color:#fff; }
+    .footer-desc { font-size:13.5px; line-height:1.7; max-width:260px; }
+    .footer-col-title { font-size:12px; font-weight:700; color:#fff; letter-spacing:.08em; text-transform:uppercase; margin-bottom:16px; }
+    .footer-row { font-size:13px; margin-bottom:10px; display:flex; gap:8px; }
+    .footer-hours-row { font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; gap:16px; }
+    .footer-hours-val { color:#fff; font-weight:500; }
+    .footer-link { font-size:13px; margin-bottom:10px; }
+    .footer-link a { color:rgba(255,255,255,.55); text-decoration:none; transition:color .2s; }
+    .footer-link a:hover { color:#fff; }
+    .footer-bottom { border-top:1px solid rgba(255,255,255,.08); padding-top:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+    .footer-copy { font-size:12px; }
+    .footer-links { display:flex; gap:20px; }
+    .footer-links a { font-size:12px; color:rgba(255,255,255,.45); text-decoration:none; }
+
+    /* ── STICKY CTA ── */
+    #stickyCTA { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px); z-index:200; transition:transform .4s cubic-bezier(.34,1.56,.64,1); display:flex; gap:10px; pointer-events:none; }
+    #stickyCTA.visible { transform:translateX(-50%) translateY(0); pointer-events:all; }
+    .sticky-book { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,var(--blue),var(--blueDk)); color:#fff; font-size:14px; font-weight:700; padding:14px 24px; border-radius:100px; text-decoration:none; box-shadow:0 8px 28px rgba(37,99,235,.55),0 2px 8px rgba(0,0,0,.2); white-space:nowrap; }
+    .sticky-wa { display:inline-flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:#25D366; box-shadow:0 8px 24px rgba(37,211,102,.45); text-decoration:none; font-size:22px; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:768px) {
+      .hero-inner, .footer-grid { grid-template-columns:1fr !important; }
+      .doctors-grid, .process-grid { grid-template-columns:1fr !important; }
+      .form-grid-2 { grid-template-columns:1fr !important; }
+      .nav-actions .btn-phone { display:none; }
+      .test-card { padding:32px 24px; }
+      #navbar { padding:0 20px; }
+      #book, #services, #whyus, #doctors, #testimonials, #process, #faq, #finalcta { padding:60px 20px; }
+      #hero .hero-inner { padding:40px 20px 60px; }
+      .book-card { padding:28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🦷</div>
+      <div>
+        <div class="nav-logo-text">SmileFirst</div>
+        <div class="nav-logo-sub">DENTAL CLINIC</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="tel:+919876543210" class="btn-phone">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.16 6.16l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        +91 98765 43210
+      </a>
+      <a href="#book" class="btn-book-nav">Book Now</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <span class="chip" style="color:#0D9488;background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.19)">🏆 #1 Rated Clinic in the City</span>
+      <h1 class="hero-h1">Book Your Dental<br><span>Appointment</span><br>in Minutes</h1>
+      <p class="hero-p">Experienced dentists, modern equipment, and comfortable care for your entire family — all in one place.</p>
+      <div class="hero-badges">
+        <span class="hero-badge">✓ 5000+ Happy Patients</span>
+        <span class="hero-badge">✓ 4.9★ Rating</span>
+        <span class="hero-badge">✓ Same-Day Appointments</span>
+      </div>
+      <div class="hero-btns">
+        <a href="#book" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Book Appointment
+        </a>
+        <a href="tel:+919876543210" class="btn-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.16 6.16l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          Call Now
+        </a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-card">
+        <div class="hero-tooth">🦷</div>
+        <div class="hero-stat stat-top">
+          <div class="hero-stat-n">5,000+</div>
+          <div class="hero-stat-l">Happy Patients</div>
+        </div>
+        <div class="hero-stat stat-rating">
+          <span style="font-size:24px">⭐</span>
+          <div>
+            <div class="hero-stat-n" style="font-size:20px">4.9</div>
+            <div class="hero-stat-l" style="font-size:11px">Google Rating</div>
+          </div>
+        </div>
+        <div class="hero-stat stat-open">
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="live-dot"></div>
+            <span style="font-size:12px;font-weight:600;color:var(--slate)">Open Today</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── BOOKING FORM ── -->
+<section id="book">
+  <div class="book-bg"></div>
+  <div class="book-inner">
+    <div class="fade-up book-head">
+      <span class="chip" style="color:#60A5FA;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.25)">📅 Schedule Online</span>
+      <h2 class="book-h2">Book Your Appointment</h2>
+      <p class="book-sub">We'll confirm within 2 hours. Free consultation on your first visit.</p>
+    </div>
+    <div class="fade-up book-card" id="formWrap">
+      <!-- Form -->
+      <div id="formView">
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Full Name</label>
+            <input type="text" id="f-name" placeholder="e.g. Priya Sharma" class="field" />
+            <div class="field-error" id="e-name"></div>
+          </div>
+          <div>
+            <label class="field-label">Phone Number</label>
+            <input type="tel" id="f-phone" placeholder="+91 98765 43210" class="field" />
+            <div class="field-error" id="e-phone"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Email Address</label>
+          <input type="email" id="f-email" placeholder="priya@example.com" class="field" />
+          <div class="field-error" id="e-email"></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Select Service</label>
+          <select id="f-service" class="field">
+            <option value="">Choose a treatment…</option>
+            <option>Teeth Cleaning</option>
+            <option>Dental Checkup</option>
+            <option>Teeth Whitening</option>
+            <option>Root Canal</option>
+            <option>Dental Implants</option>
+            <option>Braces &amp; Aligners</option>
+            <option>General Consultation</option>
+          </select>
+          <div class="field-error" id="e-service"></div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Preferred Date</label>
+            <input type="date" id="f-date" class="field" />
+            <div class="field-error" id="e-date"></div>
+          </div>
+          <div>
+            <label class="field-label">Preferred Time</label>
+            <input type="time" id="f-time" class="field" />
+            <div class="field-error" id="e-time"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Additional Notes</label>
+          <textarea id="f-notes" placeholder="Any concerns, allergies, or special requests…" class="field"></textarea>
+        </div>
+        <button class="btn-submit" id="submitBtn" onclick="submitForm()">
+          Confirm Appointment
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <p class="form-privacy">🔒 Your data is private. We never share your information.</p>
+      </div>
+      <!-- Success -->
+      <div id="successView" class="success-box" style="display:none">
+        <div style="font-size:56px;margin-bottom:20px">🎉</div>
+        <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:28px;font-weight:700;color:var(--slate);margin-bottom:12px">Appointment Requested!</h3>
+        <p style="color:var(--muted);font-size:15px;margin-bottom:28px" id="successMsg">We've received your booking. Our team will call you within 2 hours to confirm.</p>
+        <a href="https://wa.me/919876543210" target="_blank" class="btn-wa">💬 Chat on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="fade-up section-head">
+      <span class="chip" style="color:var(--blue);background:var(--blueL);border:1px solid var(--blueMid)">Our Services</span>
+      <h2 class="section-h2">Everything Your Smile Needs</h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card fade-up" style="--d:.00s">
+        <div class="service-icon" style="background:#EFF6FF">🦷</div>
+        <div class="service-name">Teeth Cleaning</div>
+        <div class="service-desc">Professional scaling &amp; polishing to remove plaque and keep gums healthy.</div>
+        <div class="service-footer"><span class="service-price">₹800 – ₹1,500</span><a href="#book" class="service-book">Book Now →</a></div>
+      </div>
+      <div class="service-card fade-up" style="--d:.07s">
+        <div class="service-icon" style="background:#F0FDF4">🔍</div>
+        <div class="service-name">Dental Checkup</div>
+        <div class="service-desc">Comprehensive oral examination with X-rays and personalised advice.</div>
+        <div class="service-footer"><span class="service-price">₹500 – ₹1,000</span><a href="#book" class="service-book">Book Now →</a></div>
+      </div>
+      <div class="service-card fade-up" style="--d:.14s">
+        <div class="service-icon" style="background:#FFFBEB">✨</div>
+        <div class="service-name">Teeth Whitening</div>
+        <div class="service-desc">In-office laser whitening for a noticeably brighter smile in one visit.</div>
+        <div class="service-footer"><span class="service-price">₹5,000 – ₹8,000</span><a href="#book" class="service-book">Book Now →</a></div>
+      </div>
+      <div class="service-card fade-up" style="--d:.21s">
+        <div class="service-icon" style="background:#FFF1F2">🩺</div>
+        <div class="service-name">Root Canal</div>
+        <div class="service-desc">Painless root canal therapy using rotary technology to save your tooth.</div>
+        <div class="service-footer"><span class="service-price">₹4,000 – ₹9,000</span><a href="#book" class="service-book">Book Now →</a></div>
+      </div>
+      <div class="service-card fade-up" style="--d:.28s">
+        <div class="service-icon" style="background:#F5F3FF">🔩</div>
+        <div class="service-name">Dental Implants</div>
+        <div class="service-desc">Titanium implants for natural-looking, lifetime-lasting tooth replacement.</div>
+        <div class="service-footer"><span class="service-price">₹25,000+</span><a href="#book" class="service-book">Book Now →</a></div>
+      </div>
+      <div class="service-card fade-up" style="--d:.35s">
+        <div class="service-icon" style="background:#ECFDF5">😁</div>
+        <div class="service-name">Braces &amp; Aligners</div>
+        <div class="service-desc">Metal braces or clear Invisalign-style aligners for a perfectly straight smile.</div>
+        <div class="service-footer"><span class="service-price">₹30,000+</span><a href="#book" class="service-book">Book Now →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY US ── -->
+<section id="whyus">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="fade-up section-head">
+      <span class="chip" style="color:var(--teal);background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.2)">Why SmileFirst</span>
+      <h2 class="section-h2">The Difference You'll Feel</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card fade-up">
+        <div class="why-icon" style="background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.15);color:var(--blue)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div class="why-title">Experienced Dentists</div>
+        <div class="why-desc">Our team of 8 specialists brings 10–15 years of expertise across all dental disciplines.</div>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon" style="background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.15);color:var(--teal)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="why-title">Latest Technology</div>
+        <div class="why-desc">Digital X-rays, rotary endodontics, laser dentistry, and 3D imaging for precise care.</div>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon" style="background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.15);color:#F43F5E">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </div>
+        <div class="why-title">Comfortable Environment</div>
+        <div class="why-desc">Anxiety-free experience with gentle sedation options, warm decor, and caring staff.</div>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon" style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15);color:#F59E0B">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="why-title">Emergency Care</div>
+        <div class="why-desc">Dental emergencies don't wait. Call us and we'll fit you in the same day — always.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DOCTORS ── -->
+<section id="doctors">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="fade-up section-head">
+      <span class="chip" style="color:var(--blue);background:var(--blueL);border:1px solid var(--blueMid)">Our Specialists</span>
+      <h2 class="section-h2">Meet the Team</h2>
+      <p style="font-size:16px;color:var(--muted);max-width:420px;margin:0 auto">Highly trained specialists committed to your comfort and the best clinical outcomes.</p>
+    </div>
+    <div class="doctors-grid">
+      <div class="doctor-card fade-up">
+        <div class="doctor-banner" style="background:linear-gradient(135deg,#DBEAFE,rgba(219,234,254,.6))">
+          <div class="doctor-avatar">DR</div>
+        </div>
+        <div class="doctor-body">
+          <div class="doctor-name">Dr. Rahul Mehta</div>
+          <div class="doctor-spec">Prosthodontist &amp; Implantologist</div>
+          <div class="doctor-tags">
+            <span class="doctor-tag">🏆 12 Years</span>
+            <span class="doctor-tag">⭐ 4.9</span>
+          </div>
+        </div>
+      </div>
+      <div class="doctor-card fade-up">
+        <div class="doctor-banner" style="background:linear-gradient(135deg,#D1FAE5,rgba(209,250,229,.6))">
+          <div class="doctor-avatar">DS</div>
+        </div>
+        <div class="doctor-body">
+          <div class="doctor-name">Dr. Sneha Patel</div>
+          <div class="doctor-spec">Orthodontist &amp; Aligner Specialist</div>
+          <div class="doctor-tags">
+            <span class="doctor-tag">🏆 9 Years</span>
+            <span class="doctor-tag">⭐ 4.8</span>
+          </div>
+        </div>
+      </div>
+      <div class="doctor-card fade-up">
+        <div class="doctor-banner" style="background:linear-gradient(135deg,#FDE8FF,rgba(253,232,255,.6))">
+          <div class="doctor-avatar">DK</div>
+        </div>
+        <div class="doctor-body">
+          <div class="doctor-name">Dr. Karan Iyer</div>
+          <div class="doctor-spec">Endodontist &amp; Oral Surgeon</div>
+          <div class="doctor-tags">
+            <span class="doctor-tag">🏆 14 Years</span>
+            <span class="doctor-tag">⭐ 5.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section id="testimonials">
+  <div class="test-inner">
+    <div class="fade-up section-head">
+      <span class="chip" style="color:var(--blue);background:var(--blueL);border:1px solid var(--blueMid)">Patient Stories</span>
+      <h2 class="section-h2">What Our Patients Say</h2>
+    </div>
+    <div class="fade-up">
+      <div class="test-card" id="testCard">
+        <div class="test-quote">"</div>
+        <p class="test-text" id="testText"></p>
+        <div class="test-author">
+          <div class="test-avatar" id="testInitials"></div>
+          <div>
+            <div class="test-name" id="testName"></div>
+            <div class="test-loc" id="testLoc"></div>
+            <div class="test-stars" id="testStars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="test-dots" id="testDots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ── -->
+<section id="process">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="fade-up section-head">
+      <span class="chip" style="color:var(--teal);background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.2)">How It Works</span>
+      <h2 class="section-h2">3 Easy Steps to Your<br>Best Smile</h2>
+    </div>
+    <div class="process-grid">
+      <div class="process-card fade-up">
+        <div class="process-step">STEP 01</div>
+        <div class="process-icon">🦷</div>
+        <div class="process-title">Choose Service</div>
+        <div class="process-desc">Browse our treatments and select the one that fits your need.</div>
+      </div>
+      <div class="process-card fade-up">
+        <div class="process-step">STEP 02</div>
+        <div class="process-icon">📅</div>
+        <div class="process-title">Select Date &amp; Time</div>
+        <div class="process-desc">Pick your preferred slot — same-day options often available.</div>
+      </div>
+      <div class="process-card fade-up">
+        <div class="process-step">STEP 03</div>
+        <div class="process-icon">😊</div>
+        <div class="process-title">Visit the Clinic</div>
+        <div class="process-desc">Walk in, relax, and let our expert team take care of your smile.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section id="faq">
+  <div class="faq-inner">
+    <div class="fade-up section-head">
+      <span class="chip" style="color:var(--blue);background:var(--blueL);border:1px solid var(--blueMid)">FAQ</span>
+      <h2 class="section-h2">Common Questions</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item fade-up">
+        <button class="faq-btn" onclick="toggleFaq(this)">
+          <span class="faq-q">Do you accept walk-ins?</span>
+          <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">Yes, we welcome walk-ins based on availability. However, we strongly recommend booking an appointment to guarantee your preferred time slot and avoid waiting.</div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-btn" onclick="toggleFaq(this)">
+          <span class="faq-q">Is the first consultation free?</span>
+          <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">Yes! Your initial consultation including a basic oral examination is completely complimentary. X-rays or specific diagnostics may be charged separately if required.</div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-btn" onclick="toggleFaq(this)">
+          <span class="faq-q">Can I reschedule my appointment?</span>
+          <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">Absolutely. You can reschedule up to 24 hours before your appointment via WhatsApp, phone call, or by filling our online form — no cancellation fees.</div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-btn" onclick="toggleFaq(this)">
+          <span class="faq-q">Do you accept insurance?</span>
+          <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">We work with most major dental insurance providers. Please carry your insurance card and policy details; our team will help verify your coverage before treatment.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ── -->
+<section id="finalcta">
+  <div class="finalcta-bg"></div>
+  <div class="fade-up finalcta-inner">
+    <div style="font-size:52px;margin-bottom:20px">😁</div>
+    <h2 class="finalcta-h2">Ready for a Healthier Smile?</h2>
+    <p class="finalcta-sub">Join 5,000+ patients who trust SmileFirst for their dental care. Your first consultation is completely free.</p>
+    <div class="finalcta-btns">
+      <a href="#book" class="btn-cta-primary">Schedule Appointment Today →</a>
+      <a href="https://wa.me/919876543210" target="_blank" class="btn-wa-big">💬 WhatsApp Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <div class="footer-logo-icon">🦷</div>
+          <div class="footer-logo-name">SmileFirst</div>
+        </div>
+        <p class="footer-desc">Premium dental care for the whole family. Modern technology, compassionate team.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <div class="footer-row"><span>📞</span><span>+91 98765 43210</span></div>
+        <div class="footer-row"><span>✉️</span><span>hello@smilefirst.in</span></div>
+        <div class="footer-row"><span>📍</span><span>MG Road, Pune – 411001</span></div>
+      </div>
+      <div>
+        <div class="footer-col-title">Hours</div>
+        <div class="footer-hours-row"><span>Mon – Sat</span><span class="footer-hours-val">9 AM – 8 PM</span></div>
+        <div class="footer-hours-row"><span>Sunday</span><span class="footer-hours-val">10 AM – 2 PM</span></div>
+        <div class="footer-hours-row"><span>Emergency</span><span class="footer-hours-val">24 / 7</span></div>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <div class="footer-link"><a href="#book">Teeth Cleaning</a></div>
+        <div class="footer-link"><a href="#book">Dental Checkup</a></div>
+        <div class="footer-link"><a href="#book">Teeth Whitening</a></div>
+        <div class="footer-link"><a href="#book">Root Canal</a></div>
+        <div class="footer-link"><a href="#book">Dental Implants</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 SmileFirst Dental Clinic. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#book">Book Appointment</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── STICKY CTA ── -->
+<div id="stickyCTA">
+  <a href="#book" class="sticky-book">📅 Book Appointment</a>
+  <a href="https://wa.me/919876543210" target="_blank" class="sticky-wa">💬</a>
+</div>
+
+<script>
+  /* ── Testimonials data ── */
+  const TESTIMONIALS = [
+    { name:"Priya Sharma", location:"Mumbai", treatment:"Root Canal", text:"I was terrified of dentists but the team here completely changed my experience. Painless root canal, quick recovery, and the staff explained every step.", rating:5, initials:"PS" },
+    { name:"Amit Verma",  location:"Pune",   treatment:"Dental Implants", text:"Best dental clinic I've visited in years. Dr. Mehta is incredibly skilled and calming. My implant looks completely natural — couldn't be happier.", rating:5, initials:"AV" },
+    { name:"Kavya Nair",  location:"Bangalore", treatment:"Clear Aligners", text:"Got Invisalign here and the transformation is unbelievable! Dr. Sneha was thorough throughout the process. Highly recommend for aligners.", rating:5, initials:"KN" },
+  ];
+  let testActive = 0;
+
+  function renderTest(i) {
+    const t = TESTIMONIALS[i];
+    document.getElementById("testText").textContent     = t.text;
+    document.getElementById("testInitials").textContent = t.initials;
+    document.getElementById("testName").textContent     = t.name;
+    document.getElementById("testLoc").textContent      = t.location + " · " + t.treatment;
+    document.getElementById("testStars").textContent    = "★".repeat(t.rating);
+    document.querySelectorAll(".test-dot").forEach((d,idx) => d.classList.toggle("active", idx === i));
+  }
+
+  function buildDots() {
+    const wrap = document.getElementById("testDots");
+    TESTIMONIALS.forEach((_, i) => {
+      const b = document.createElement("button");
+      b.className = "test-dot" + (i === 0 ? " active" : "");
+      b.onclick = () => { testActive = i; renderTest(i); };
+      wrap.appendChild(b);
+    });
+  }
+
+  buildDots();
+  renderTest(0);
+  setInterval(() => { testActive = (testActive + 1) % TESTIMONIALS.length; renderTest(testActive); }, 4000);
+
+  /* ── Scroll-reveal ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); observer.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
+
+  /* ── Navbar scroll ── */
+  window.addEventListener("scroll", () => {
+    document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 20);
+    document.getElementById("stickyCTA").classList.toggle("visible", window.scrollY > 400);
+  });
+
+  /* ── FAQ toggle ── */
+  function toggleFaq(btn) {
+    const item = btn.closest(".faq-item");
+    const isOpen = item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(i => { i.classList.remove("open"); i.querySelector(".faq-arrow").classList.remove("open"); });
+    if (!isOpen) { item.classList.add("open"); btn.querySelector(".faq-arrow").classList.add("open"); }
+  }
+
+  /* ── Booking form ── */
+  function submitForm() {
+    const name    = document.getElementById("f-name").value.trim();
+    const phone   = document.getElementById("f-phone").value.trim();
+    const email   = document.getElementById("f-email").value.trim();
+    const service = document.getElementById("f-service").value;
+    const date    = document.getElementById("f-date").value;
+    const time    = document.getElementById("f-time").value;
+
+    const errors = {};
+    if (!name)                              errors.name    = "Name is required";
+    if (!/^\+?[\d\s\-]{10,}$/.test(phone)) errors.phone   = "Enter a valid phone number";
+    if (!/\S+@\S+\.\S+/.test(email))       errors.email   = "Enter a valid email";
+    if (!service)                           errors.service = "Please select a service";
+    if (!date)                              errors.date    = "Select a date";
+    if (!time)                              errors.time    = "Select a time";
+
+    ["name","phone","email","service","date","time"].forEach(k => {
+      const field = document.getElementById("f-" + k);
+      const errEl = document.getElementById("e-" + k);
+      if (errors[k]) { field.classList.add("error"); errEl.textContent = errors[k]; }
+      else           { field.classList.remove("error"); errEl.textContent = ""; }
+    });
+
+    if (Object.keys(errors).length) return;
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Confirming…';
+
+    setTimeout(() => {
+      document.getElementById("formView").style.display = "none";
+      const s = document.getElementById("successView");
+      s.style.display = "block";
+      document.getElementById("successMsg").textContent = "We've received your booking, " + name.split(" ")[0] + ". Our team will call you within 2 hours to confirm.";
+    }, 1800);
+  }
+</script>
+</body>
+</html>
